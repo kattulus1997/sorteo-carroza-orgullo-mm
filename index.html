@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, follow">
+    <title>Sorteo Carroza del Orgullo - Más Madrid</title>
+    <meta
+      name="description"
+      content="Herramienta transparente para sortear una persona ganadora y dos suplentes desde un CSV, todo procesado en el navegador."
+    >
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <main class="mm-raffle">
+      <header class="hero">
+        <div class="shell hero-grid">
+          <div class="brand-panel">
+            <img src="/assets/logo-mas-madrid.png" alt="Más Madrid" class="brand-logo">
+          </div>
+          <div class="hero-copy">
+            <h1>Sorteo Carroza del Orgullo - Más Madrid</h1>
+            <p>
+              Carga un CSV, fija una semilla pública y obtén una persona ganadora
+              con dos suplentes. El archivo no se sube a ningún servidor: todo se
+              procesa en esta página.
+            </p>
+          </div>
+        </div>
+      </header>
+
+      <section class="notice-band" aria-label="Transparencia">
+        <div class="shell notice-grid">
+          <p><strong>Transparente:</strong> algoritmo SHA-256 + Fisher-Yates determinista.</p>
+          <p><strong>Local:</strong> el CSV se lee solo en tu navegador.</p>
+          <p><strong>Código abierto:</strong> el código está expuesto en Vercel.</p>
+        </div>
+      </section>
+
+      <section class="shell app-grid" aria-label="Herramienta de sorteo">
+        <form class="card controls" id="raffle-form">
+          <h2>Preparar sorteo</h2>
+
+          <label class="file-drop" for="csv-file">
+            <span class="file-title">Seleccionar CSV</span>
+            <span class="file-copy" id="file-status">Columnas esperadas: Nombre, Apellidos, Correo electronico, Telefono movil.</span>
+            <input id="csv-file" name="csv-file" type="file" accept=".csv,text/csv">
+          </label>
+
+          <label class="field">
+            <span>Semilla pública</span>
+            <textarea id="seed" rows="3">Sorteo Carroza del Orgullo - Más Madrid | 2026-06-29 | semilla pública</textarea>
+          </label>
+
+          <div class="button-row">
+            <button type="button" class="secondary" id="sample-button">Probar ejemplo</button>
+            <button type="submit" id="draw-button">Sortear</button>
+          </div>
+
+          <p class="fine-print">
+            Cada fila no vacía cuenta como una participación. La herramienta no deduplica
+            ni modifica el CSV: si hay filas repetidas, aparecerán como participaciones repetidas.
+          </p>
+        </form>
+
+        <aside class="card status-card" aria-live="polite">
+          <h2>Estado</h2>
+          <dl class="metrics">
+            <div>
+              <dt>Participaciones</dt>
+              <dd id="participant-count">0</dd>
+            </div>
+            <div>
+              <dt>SHA-256 del CSV</dt>
+              <dd id="file-hash">Pendiente</dd>
+            </div>
+            <div>
+              <dt>SHA-256 canónico</dt>
+              <dd id="canonical-hash">Pendiente</dd>
+            </div>
+          </dl>
+          <div class="warning" id="warning-box" hidden></div>
+        </aside>
+      </section>
+
+      <section class="shell results-section" aria-label="Resultados">
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h2>Resultado</h2>
+              <p>El resultado se recalcula igual con el mismo CSV y la misma semilla.</p>
+            </div>
+            <button type="button" class="secondary" id="copy-result" disabled>Copiar acta</button>
+          </div>
+
+          <div class="results-grid" id="results-grid">
+            <article class="result empty">
+              <span>Ganadora</span>
+              <strong>Pendiente</strong>
+            </article>
+            <article class="result empty">
+              <span>Primera suplente</span>
+              <strong>Pendiente</strong>
+            </article>
+            <article class="result empty">
+              <span>Segunda suplente</span>
+              <strong>Pendiente</strong>
+            </article>
+          </div>
+
+          <pre class="report-log" id="report-log">Carga un CSV para generar el acta verificable.</pre>
+        </div>
+      </section>
+
+      <section class="shell transparency-section" aria-label="Código y verificación">
+        <div class="card">
+          <h2>Código inspeccionable</h2>
+          <p>
+            Esta página no tiene backend. Puedes abrir las herramientas de desarrollo
+            del navegador y revisar los ficheros servidos:
+          </p>
+          <ul class="source-list">
+            <li><a href="/index.html" target="_blank" rel="noopener">index.html</a></li>
+            <li><a href="/styles.css" target="_blank" rel="noopener">styles.css</a></li>
+            <li><a href="/app.js" target="_blank" rel="noopener">app.js</a></li>
+            <li><a href="/sorteo-core.js" target="_blank" rel="noopener">sorteo-core.js</a></li>
+          </ul>
+          <ol class="algorithm-list">
+            <li>Lee el CSV local con la API de archivos del navegador.</li>
+            <li>Convierte cada fila no vacía en una participación.</li>
+            <li>Calcula SHA-256 del archivo y de la lista canónica usada para sortear.</li>
+            <li>Genera números deterministas desde SHA-256 de semilla + hash + contador.</li>
+            <li>Aplica Fisher-Yates sin sesgo de módulo y toma las tres primeras posiciones.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="shell preview-section" aria-label="Vista previa del CSV">
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h2>Vista previa</h2>
+              <p>Se muestran hasta 12 filas para confirmar que el CSV se ha interpretado bien.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead id="preview-head"></thead>
+              <tbody id="preview-body">
+                <tr><td>No hay CSV cargado.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
