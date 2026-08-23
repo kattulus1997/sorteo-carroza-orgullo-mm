@@ -17,7 +17,7 @@ El CSV se procesa íntegramente en el navegador. No hay backend, base de datos n
 ## Transparencia
 
 - Código visible: `index.html`, `styles.css`, `app.js` y `sorteo-core.js`.
-- Repositorio público: https://github.com/kattulus1997/sorteo-carroza-orgullo-mm
+- Repositorio público: https://github.com/GuilleZubikarai/sorteo-carroza-orgullo-mm
 - Algoritmo: SHA-256 + muestreo por rechazo + Fisher-Yates determinista.
 - La misma semilla con el mismo CSV genera siempre el mismo resultado.
 - El despliegue de Vercel sirve directamente los ficheros fuente estáticos.
